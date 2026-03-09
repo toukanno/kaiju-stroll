@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怪獣さんぽ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:#050a0f;color:#e2e8f0;min-height:100vh}
+header{padding:2rem;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}
+h1{font-size:2rem;margin-bottom:.4rem}
+.sub{color:#94a3b8;font-size:.9rem}
+main{max-width:800px;margin:2rem auto;padding:0 1.5rem}
+.panel{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:1.5rem;margin-bottom:1.5rem}
+canvas{display:block;margin:0 auto;border-radius:8px;cursor:none}
+.hud{display:flex;justify-content:space-between;padding:.5rem 0;color:#94a3b8;font-size:.9rem;margin-bottom:.5rem}
+</style></head><body>
+<header><h1>🦖 怪獣さんぽ</h1><p class="sub">怪獣になって街をのんびり歩こう</p></header>
+<main>
+<div class="panel">
+  <div class="hud">
+    <span>🏙 都市被害: <strong id="dmg">0</strong>%</span>
+    <span>😊 怪獣幸福度: <strong id="happy">100</strong>%</span>
+  </div>
+  <canvas id="c" width="560" height="300"></canvas>
+  <p style="text-align:center;color:#94a3b8;font-size:.85rem;margin-top:.8rem">マウスで怪獣を動かそう（のんびり散歩するだけ🦖）</p>
+</div>
+</main>
+<script>
+const c=document.getElementById("c"),ctx=c.getContext("2d");
+let mx=280,my=150,dmg=0,happy=100,frame=0;
+const buildings=[];
+for(let i=0;i<14;i++){
+  buildings.push({x:20+i*38,h:60+Math.random()*100,w:28,broken:false,
+    color:"hsl("+(200+Math.random()*40)+",30%,"+(25+Math.random()*15)+"%)"});
+}
+c.addEventListener("mousemove",e=>{
+  const r=c.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;
+});
+function draw(){
+  ctx.clearRect(0,0,560,300);
+  ctx.fillStyle="#0d1117";ctx.fillRect(0,0,560,300);
+  frame++;
+  if(frame%4===0){ctx.fillStyle="rgba(255,255,255,.6)";for(let i=0;i<2;i++)ctx.fillRect(Math.random()*560,Math.random()*80,1,1);}
+  ctx.fillStyle="#1a2332";ctx.fillRect(0,260,560,40);
+  buildings.forEach(b=>{
+    ctx.fillStyle=b.broken?"#3f1515":b.color;
+    ctx.fillRect(b.x,260-b.h,b.w,b.h);
+    if(!b.broken){
+      ctx.fillStyle="rgba(255,255,100,.25)";
+      for(let row=0;row<3;row++)for(let col=0;col<2;col++)
+        ctx.fillRect(b.x+2+col*11,260-b.h+6+row*15,7,8);
+    } else {
+      ctx.font="14px serif";ctx.fillText("💥",b.x,260-b.h+14);
+    }
+  });
+  const ky=Math.min(my,240);
+  ctx.font="60px serif";ctx.fillText("🦖",mx-30,ky);
+  buildings.forEach(b=>{
+    if(!b.broken&&mx>b.x-15&&mx<b.x+b.w+15&&ky>260-b.h-15){
+      b.broken=true;dmg=Math.min(100,dmg+7);happy=Math.max(0,happy+3);
+      document.getElementById("dmg").textContent=dmg;
+      document.getElementById("happy").textContent=happy;
+    }
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script></body></html>
